@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajans Photography Letter Maker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter for UI, Merriweather for the Letter Preview -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+    <!-- html2pdf.js for Client-Side Premium PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        rajan: {
+                            maroon: '#7A1C1C', // Deep Dharmaraja Maroon
+                            maroonlight: '#942929',
+                            maroondark: '#551111',
+                            blue: '#38BDF8',   // Light Blue Theme Accent
+                            bluelight: '#7DD3FC',
+                            bluedark: '#0284C7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Set Background Image with responsive glassmorphism layer */
+        body {
+            background-image: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)), url('https://raw.githubusercontent.com/rajansmediaunofficialediting-web/RP/main/Untitled.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+        html.dark body {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.94)), url('https://raw.githubusercontent.com/rajansmediaunofficialediting-web/RP/main/Untitled.png');
+        }
+
+        /* Strict A4 format styling */
+        .letter-paper {
+            width: 210mm;
+            height: 297mm;
+            min-height: 297mm;
+            max-height: 297mm;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15), 0 8px 15px -6px rgba(0, 0, 0, 0.15);
+            background-color: #ffffff;
+            color: #1a1a1a;
+            position: relative;
+            box-sizing: border-box;
+            overflow: hidden; /* Strict fit on one page */
+        }
+
+        /* Print formatting */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-full {
+                width: 210mm !important;
+                height: 297mm !important;
+                max-height: 297mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 16mm !important;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+        }
+
+        /* Drag over state styling */
+        .drag-over {
+            border: 2px dashed #38BDF8 !important;
+            background-color: rgba(56, 189, 248, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+    <!-- Password Lock Screen Overlay -->
+    <div id="passwordLockOverlay" class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/90 backdrop-blur-md transition-opacity duration-500">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-8 shadow-2xl text-center space-y-6 transform scale-100 transition-transform duration-300">
+            <div class="mx-auto bg-rajan-maroon p-4 rounded-full w-20 h-20 flex items-center justify-center border border-rajan-blue/40 shadow-lg">
+                <i class="fa-solid fa-lock text-3xl text-rajan-blue animate-pulse"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Access Verification</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                    Enter the authorized credentials to access Rajans Photography Letter Maker.
+                </p>
+            </div>
+            <div class="space-y-4">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <i class="fa-solid fa-key"></i>
+                    </span>
+                    <input type="password" id="appPasswordField" placeholder="Enter Access Password" onkeydown="handlePasswordKeydown(event)" class="w-full text-sm bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg pl-10 pr-3 py-3 focus:outline-none focus:ring-2 focus:ring-rajan-blue text-slate-900 dark:text-white">
+                </div>
+                <div id="passwordErrorMsg" class="text-xs text-red-500 font-semibold hidden flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Invalid access password. Please try again.
+                </div>
+                <button onclick="attemptAppUnlock()" class="w-full bg-rajan-maroon hover:bg-rajan-maroonlight text-white font-bold py-3 rounded-lg transition-all border border-rajan-blue/30 shadow-md">
+                    Unlock System <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-center items-center gap-2">
+                <img src="https://raw.githubusercontent.com/rajansmediaunofficialediting-web/RP/main/Untitled.png" class="h-6 w-6 object-contain opacity-50" alt="Dharmaraja Logo">
+                <span class="text-[9px] uppercase tracking-widest text-slate-400 font-bold">Dharmaraja College</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Letter Maker App Workspace (Initially Hidden via opacity before unlocking) -->
+    <div id="mainAppWorkspace" class="opacity-0 transition-opacity duration-500">
+        <header class="bg-white/80 dark:bg-slate-950/80 backdrop-blur border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-30 transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-rajan-maroon p-2 rounded-lg flex items-center justify-center border border-rajan-blue/30 shadow-sm">
+                        <!-- Camera and Shield SVG icon -->
+                        <svg class="w-6 h-6 text-rajan-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-rajan-maroon dark:text-white flex items-center gap-2">
+                            Rajans <span class="text-rajan-blue font-semibold text-xs px-2 py-0.5 bg-rajan-blue/10 dark:bg-rajan-blue/20 rounded-full">Photography</span>
+                        </h1>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wide">Strict A4 Single-Page Letter Generator</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <!-- Theme Toggle Button -->
+                    <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all" title="Toggle Theme">
+                        <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
+                    </button>
+
+                    <!-- Saved Indicator -->
+                    <span id="saveIndicator" class="text-[10px] text-green-600 dark:text-green-400 font-semibold hidden flex items-center gap-1">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Autosaved
+                    </span>
+
+                    <!-- Action Button for Reset -->
+                    <button onclick="resetToDefault()" class="text-xs px-3 py-2 bg-white/70 dark:bg-slate-900/70 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium flex items-center gap-1" title="Reset to official template settings">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Template
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Container -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Side: Control Panel (5 Cols) -->
+                <section class="lg:col-span-5 space-y-5">
+                    
+                    <!-- Recipient Details Section -->
+                    <div class="bg-white/90 dark:bg-slate-950/90 backdrop-blur p-5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-rajan-maroon dark:text-rajan-blue flex items-center gap-2">
+                                <i class="fa-solid fa-user-tie"></i> 1. Recipient Details
+                            </h2>
+                            <button onclick="toggleNewRecipientModal()" class="text-xs text-rajan-maroon dark:text-rajan-blue hover:underline font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-plus-circle"></i> Add Recipient
+                            </button>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label for="recipientSelect" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Select Recipient</label>
+                            <select id="recipientSelect" onchange="loadSelectedRecipient()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-800 space-y-2">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Live Address Config</span>
+                            <div class="space-y-2">
+                                <input type="text" id="recipientTitle" placeholder="Title/Prefix (e.g. Receiver,)" oninput="updateLetter()" class="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-rajan-blue">
+                                <input type="text" id="recipientName" placeholder="Recipient Name" oninput="updateLetter()" class="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-rajan-blue">
+                                <input type="text" id="recipientDesignation" placeholder="Designation" oninput="updateLetter()" class="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-rajan-blue">
+                                <input type="text" id="recipientSalutation" placeholder="Salutation Greeting (e.g. Respected Venerable,)" oninput="updateLetter()" class="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-rajan-blue" title="Salutation greeting before subject line">
+                                <div class="text-[11px] text-slate-400 font-medium py-1 px-2 flex items-center gap-1.5 bg-slate-100/60 dark:bg-slate-800/60 rounded">
+                                    <i class="fa-solid fa-building-columns text-[10px] text-rajan-blue"></i> Institution: Dharmaraja College, Kandy
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event Details Section -->
+                    <div class="bg-white/90 dark:bg-slate-950/90 backdrop-blur p-5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-rajan-maroon dark:text-rajan-blue flex items-center gap-2">
+                                <i class="fa-solid fa-calendar-day"></i> 2. Event Details
+                            </h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="col-span-2 space-y-1">
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Event Name</label>
+                                <input type="text" id="eventNameInput" placeholder="e.g., Annual Prize Giving 2026" oninput="onEventNameChange()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100">
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Date</label>
+                                    <button onclick="suggestDate()" class="text-[10px] text-rajan-blue hover:underline font-semibold">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggest
+                                    </button>
+                                </div>
+                                <input type="date" id="eventDateInput" onchange="updateLetter()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100">
+                            </div>
+
+                            <div class="space-y-1">
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Time</label>
+                                <input type="text" id="eventTimeInput" placeholder="e.g., 8:30 AM onwards" oninput="updateLetter()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100">
+                            </div>
+
+                            <div class="col-span-2 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Venue</label>
+                                    <button onclick="toggleNewVenueModal()" class="text-[10px] text-rajan-blue hover:underline font-semibold">
+                                        <i class="fa-solid fa-plus"></i> Add New Venue
+                                    </button>
+                                </div>
+                                <select id="venueSelect" onchange="loadSelectedVenue()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Photographers List Section -->
+                    <div class="bg-white/90 dark:bg-slate-950/90 backdrop-blur p-5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-rajan-maroon dark:text-rajan-blue flex items-center gap-2">
+                                <i class="fa-solid fa-camera"></i> 3. Student Photographers
+                            </h2>
+                            <span id="studentCounter" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full font-bold">0</span>
+                        </div>
+
+                    <div class="space-y-3">
+                        <!-- Dynamic Student Items Container -->
+                        <div id="studentContainer" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                            <!-- Generated by JS -->
+                        </div>
+
+                        <div class="pt-2 flex gap-2">
+                            <button onclick="addNewStudent()" class="flex-1 text-xs bg-rajan-maroon hover:bg-rajan-maroonlight text-white font-semibold py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 border border-rajan-blue/20">
+                                <i class="fa-solid fa-user-plus text-rajan-blue"></i> Add Student
+                            </button>
+                            <button onclick="loadDefaultStudents()" class="text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold py-2 px-3 rounded-lg transition-all" title="Reset back to default students list">
+                                Load Defaults
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Writing Companion -->
+                <div class="bg-gradient-to-br from-rajan-maroon to-rajan-maroondark p-5 rounded-xl text-white shadow-md space-y-4 relative overflow-hidden border border-rajan-blue/20">
+                    <div class="absolute -right-4 -bottom-4 opacity-10">
+                        <i class="fa-solid fa-wand-magic-sparkles text-9xl text-rajan-blue"></i>
+                    </div>
+
+                    <div class="relative z-10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-widest text-rajan-blue flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Writing Assistant
+                            </span>
+                            <span class="text-[9px] bg-white/20 px-2 py-0.5 rounded-full">Gemini 2.5 Flash</span>
+                        </div>
+                        <h3 class="text-xs font-bold">Generate highly-summarized descriptions</h3>
+                        <p class="text-[11px] text-white/80 leading-relaxed">
+                            Draft context-appropriate event summaries that are concise enough to keep the document fitting perfectly on one page.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 relative z-10">
+                        <button onclick="generateAIDescription()" id="aiGenerateBtn" class="w-full text-xs bg-white text-rajan-maroon hover:bg-slate-100 font-bold py-2 px-3 rounded-lg transition-all shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sparkles text-rajan-blue animate-pulse"></i> Auto-Generate Summarized Event Body
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="generateAIParagraph('formal')" class="flex-1 text-[10px] bg-white/10 hover:bg-white/20 text-white font-medium py-1 px-2 rounded border border-white/10">
+                                Summarized Formal
+                            </button>
+                            <button onclick="generateAIParagraph('short')" class="flex-1 text-[10px] bg-white/10 hover:bg-white/20 text-white font-medium py-1 px-2 rounded border border-white/10">
+                                Ultra-Concise Style
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Paragraphs & Note Settings -->
+                <div class="bg-white/90 dark:bg-slate-950/90 backdrop-blur p-5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-rajan-maroon dark:text-rajan-blue flex items-center gap-2">
+                            <i class="fa-solid fa-pen-nib"></i> 4. Custom Wording (Keep Short)
+                        </h2>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Opening/Event Summary Paragraph</label>
+                            <textarea id="letterBodyText" rows="3" oninput="updateLetter()" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100" placeholder="Type or use the AI generator to draft..."></textarea>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Closing Paragraph</label>
+                            <textarea id="letterClosingText" rows="2" oninput="updateLetter()" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 focus:ring-2 focus:ring-rajan-blue/50 focus:outline-none dark:text-slate-100" placeholder="Type custom closing remarks..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Side: Live A4 Preview & Controls (7 Cols) -->
+            <section class="lg:col-span-7 space-y-4 lg:sticky lg:top-20">
+                
+                <!-- Toolbar for Preview Panel -->
+                <div class="bg-white/95 dark:bg-slate-950/95 backdrop-blur p-3 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex flex-wrap gap-2 items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="h-2 w-2 rounded-full bg-rajan-blue animate-pulse"></span>
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Strict A4 Preview Panel</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Print Letter -->
+                        <button onclick="printLetter()" class="text-xs px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-lg flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-print"></i> Print
+                        </button>
+                        <!-- Export PDF -->
+                        <button onclick="exportToPDF()" id="pdfExportBtn" class="text-xs px-4 py-1.5 bg-rajan-maroon hover:bg-rajan-maroonlight text-white font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm border border-rajan-blue/30">
+                            <i class="fa-solid fa-file-pdf text-rajan-blue"></i> Export PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Document Layout -->
+                <div class="overflow-x-auto w-full flex justify-center bg-slate-300/60 dark:bg-slate-950/30 p-4 rounded-xl border border-slate-300/80 dark:border-slate-800/80">
+                    
+                    <!-- Exact Letter Layout mapped strictly to A4 size -->
+                    <div id="letterA4PrintSheet" class="letter-paper print-full p-[16mm] relative transition-all" style="font-size: 13px; line-height: 1.45; box-sizing: border-box;">
+                        
+                        <!-- Watermark Crest of the School Background image centered softly (Pre-converted to Base64 in onload for high fidelity PDF capture) -->
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0.05; pointer-events: none; z-index: 1;">
+                            <img id="letterWatermarkImg" src="https://raw.githubusercontent.com/rajansmediaunofficialediting-web/RP/main/Untitled.png" crossorigin="anonymous" style="width: 260px; height: 260px; object-fit: contain;" alt="Watermark Crest">
+                        </div>
+
+                        <!-- Top Design Header Strip -->
+                        <div class="absolute top-0 left-0 right-0 h-[4px] bg-gradient-to-r from-rajan-maroon via-rajan-blue to-rajan-maroon z-10"></div>
+
+                        <!-- Main content flow layout -->
+                        <div class="space-y-4 text-slate-900 relative z-10">
+                            
+                            <!-- Sender Address & Info -->
+                            <div class="text-left font-serif leading-tight">
+                                <p class="font-bold text-rajan-maroon">Secretary,</p>
+                                <p>Photographic Society,</p>
+                                <p>Dharmaraja College,</p>
+                                <p>Kandy.</p>
+                                <p class="text-[10px] text-slate-400 font-sans mt-0.5">Date: <span id="letterDateStamp" class="underline decoration-dotted cursor-pointer" onclick="focusDateInput()">2026-06-17</span></p>
+                            </div>
+
+                            <!-- Receiver Area -->
+                            <div id="liveReceiverBlock" class="text-left font-serif leading-tight pt-1">
+                                <p id="liveRecipientTitle" class="font-bold text-rajan-maroon">Receiver,</p>
+                                <p id="liveRecipientName" class="font-bold">Rev. Galagedara Gnanindra Thero,</p>
+                                <p id="liveRecipientDesignation">Sectional Head, Middle Section,</p>
+                                <p>Dharmaraja College,</p>
+                                <p>Kandy.</p>
+                            </div>
+
+                            <!-- Salutation block right before the subject heading -->
+                            <div class="pt-1">
+                                <p id="liveSalutation" class="font-serif font-bold text-slate-950 text-[12.5px]">Respected Venerable,</p>
+                            </div>
+
+                            <!-- Subject Header with the custom Maroon & Light Blue Heading Line -->
+                            <div class="pt-1 pb-1">
+                                <h3 id="liveSubjectLine" class="font-bold uppercase tracking-normal leading-snug text-left text-slate-950 font-serif text-[12px]">
+                                    REQUESTING PERMISSION FOR THE PHOTOGRAPHERS LISTED BELOW TO COVER (EVENT NAME)
+                                </h3>
+                                <!-- Maroon - Light Blue Theme Gradient Heading Line divider -->
+                                <div class="h-[3px] bg-gradient-to-r from-rajan-maroon to-rajan-blue rounded mt-1.5"></div>
+                            </div>
+
+                            <!-- Letter Body Context -->
+                            <div class="text-justify whitespace-pre-line leading-relaxed text-slate-800 font-serif text-[12.5px]" id="liveLetterBody" contenteditable="true" onblur="syncFromContentEditable(this, 'body')">
+                                [Event description including date, time, and venue.]
+                            </div>
+
+                            <!-- Student list section -->
+                            <div class="space-y-1.5">
+                                <p class="font-bold underline text-rajan-maroon font-serif text-[12.5px] mb-1">Student Photographers</p>
+                                <!-- Rendered cleanly as structural table grids to completely avoid flexbox alignment bugs in html2pdf compiling -->
+                                <div id="liveStudentsList">
+                                    <!-- Populated via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Letter Closing -->
+                            <div id="liveLetterClosing" class="text-justify whitespace-pre-line text-slate-800 font-serif text-[12.5px] leading-relaxed" contenteditable="true" onblur="syncFromContentEditable(this, 'closing')">
+                                Thanking you.
+                            </div>
+
+                            <!-- Yours sincerely is moved here to remove the gap from "thanking you" -->
+                            <div class="pt-1">
+                                <p class="font-serif text-[12.5px]">Yours sincerely,</p>
+                            </div>
+
+                        </div>
+
+                        <!-- Side-by-Side Signatures absolutely locked to bottom of A4 Page 1 (Leaves dynamic signing space above it) -->
+                        <div class="absolute bottom-[16mm] left-[16mm] right-[16mm] z-10">
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 5px;">
+                                <tr>
+                                    <!-- Left Signature Side -->
+                                    <td style="width: 50%; text-align: left; vertical-align: top; padding-right: 15px;">
+                                        <div style="height: 35px; border-bottom: 1px dashed #cbd5e1; width: 85%; margin-bottom: 8px;"></div>
+                                        <p class="font-bold uppercase text-slate-900 tracking-wide text-[11px] font-sans">MR. GAMIKA NELUWALA</p>
+                                        <p class="text-slate-700 font-sans text-[10px] leading-tight">Teacher in Charge</p>
+                                        <p class="text-slate-600 font-sans text-[10px] leading-tight">Photographic Society</p>
+                                        <p class="text-slate-500 font-sans text-[10px] leading-tight">Dharmaraja College, Kandy</p>
+                                    </td>
+
+                                    <!-- Right Signature Side -->
+                                    <td style="width: 50%; text-align: left; vertical-align: top; padding-left: 15px;">
+                                        <div style="height: 35px; border-bottom: 1px dashed #cbd5e1; width: 85%; margin-bottom: 8px;"></div>
+                                        <p class="font-bold uppercase text-slate-900 tracking-wide text-[11px] font-sans">MR. DAMITHA NARAMPANAWA</p>
+                                        <p class="text-slate-700 font-sans text-[10px] leading-tight">Deputy Principal</p>
+                                        <p class="text-slate-500 font-sans text-[10px] leading-tight">Dharmaraja College</p>
+                                        <p class="text-slate-500 font-sans text-[10px] leading-tight">Kandy</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Custom Direct Editing Hint Box -->
+                <div class="bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-900/50 p-3.5 rounded-xl flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 mt-0.5"></i>
+                    <div class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+                        <span class="font-semibold">A4 Sheet Protection:</span> Spacing automatically shrinks to lock the output on exactly one page. You can edit directly inside the template preview by clicking anywhere on the paragraphs!
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+</div>
+
+    <!-- Modal for adding Custom Recipients -->
+    <div id="newRecipientModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-plus text-rajan-maroon dark:text-rajan-blue"></i> Add Custom Recipient
+                </h3>
+                <button onclick="toggleNewRecipientModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Prefix / Salutation</label>
+                    <input type="text" id="modalRecipientTitle" placeholder="e.g. Receiver, or Rev. Father," class="w-full text-sm bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-950 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Recipient Name</label>
+                    <input type="text" id="modalRecipientName" placeholder="e.g. Rev. Galagedara Gnanindra Thero" class="w-full text-sm bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-950 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Section / Designation</label>
+                    <input type="text" id="modalRecipientDesignation" placeholder="e.g. Sectional Head, Middle Section" class="w-full text-sm bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-950 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Greeting Salutation</label>
+                    <input type="text" id="modalRecipientSalutation" placeholder="e.g. Respected Venerable, or Dear Sir," class="w-full text-sm bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-950 dark:text-white">
+                </div>
+                <p class="text-[10px] text-slate-400 leading-normal">
+                    *Note: School details are fixed as "Dharmaraja College, Kandy." to preserve the official layout constraints.
+                </p>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="toggleNewRecipientModal()" class="text-xs px-4 py-2 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-lg hover:bg-slate-55">Cancel</button>
+                <button onclick="saveNewRecipient()" class="text-xs px-4 py-2 bg-rajan-maroon text-white font-bold rounded-lg hover:bg-rajan-maroonlight">Save Recipient</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding Custom Venues -->
+    <div id="newVenueModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot text-rajan-maroon dark:text-rajan-blue"></i> Add Custom Venue Location
+                </h3>
+                <button onclick="toggleNewVenueModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Venue Name</label>
+                    <input type="text" id="modalVenueName" placeholder="e.g. College Auditorium" class="w-full text-sm bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-950 dark:text-white">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="toggleNewVenueModal()" class="text-xs px-4 py-2 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-lg hover:bg-slate-50">Cancel</button>
+                <button onclick="saveNewVenue()" class="text-xs px-4 py-2 bg-rajan-maroon text-white font-bold rounded-lg hover:bg-rajan-maroonlight">Save Venue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Area -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+    <!-- App JavaScript Logic Code -->
+    <script>
+        
+        // Active Application State Models
+        let letterState = {
+            theme: 'light',
+            recipientIndex: 0,
+            customRecipients: [],
+            recipient: {
+                title: 'Receiver,',
+                name: 'Rev. Galagedara Gnanindra Thero,',
+                designation: 'Sectional Head, Middle Section',
+                salutation: 'Respected Venerable,'
+            },
+            event: {
+                name: 'Annual Prize Giving 2026',
+                date: '2026-06-17',
+                time: '8:30 AM onwards',
+                venue: 'College Auditorium'
+            },
+            venues: ['College Auditorium', 'College Main Hall', 'Lake View Ground', 'College Swimming Pool Complex', 'Auditorium Foyer'],
+            students: [],
+            bodyText: '',
+            closingText: 'We kindly request your approval to complete this photography coverage. Thank you.'
+        };
+
+        // Static configuration mappings
+        const defaultRecipients = [
+            {
+                title: 'Receiver,',
+                name: 'Rev. Galagedara Gnanindra Thero,',
+                designation: 'Sectional Head, Middle Section',
+                salutation: 'Respected Venerable,'
+            },
+            {
+                title: 'Receiver,',
+                name: 'Mr. J.M.S. Bandara,',
+                designation: 'Sectional Head (A/L Science)',
+                salutation: 'Respected Sir,'
+            },
+            {
+                title: 'Receiver,',
+                name: 'Mrs. K.M. Ranasinghe,',
+                designation: 'Sectional Head (Middle School)',
+                salutation: 'Respected Madam,'
+            }
+        ];
+
+        const defaultStudentPhotographers = [
+            { name: 'Senula Galkotuwa', gradeClass: '11G', selected: true },
+            { name: 'Isara Kodikara', gradeClass: '10G', selected: true },
+            { name: 'Vihangana Dasanayaka', gradeClass: '10D', selected: true },
+            { name: 'Lusath Mallawarachchi', gradeClass: '11A', selected: true },
+            { name: 'Chandul Wickramasinghe', gradeClass: '10A', selected: true },
+            { name: 'Mihin Dasanayake', gradeClass: '10C', selected: true },
+            { name: 'Sanura Ekanayake', gradeClass: '10A', selected: true },
+            { name: 'Akalanka Bandara', gradeClass: '10D', selected: true },
+            { name: 'Kaveesh Dissanayake', gradeClass: '10D', selected: true },
+            { name: 'Vinsada Rathnayaka', gradeClass: '10E', selected: true }
+        ];
+
+        // Password verification logic
+        function handlePasswordKeydown(e) {
+            if (e.key === 'Enter') {
+                attemptAppUnlock();
+            }
+        }
+
+        function attemptAppUnlock() {
+            const passwordField = document.getElementById('appPasswordField');
+            const password = passwordField.value;
+            const lockOverlay = document.getElementById('passwordLockOverlay');
+            const mainWorkspace = document.getElementById('mainAppWorkspace');
+            const errorMsg = document.getElementById('passwordErrorMsg');
+
+            if (password === 'admin') {
+                // Grant access
+                lockOverlay.classList.add('opacity-0', 'pointer-events-none');
+                mainWorkspace.classList.remove('opacity-0');
+                errorMsg.classList.add('hidden');
+                sessionStorage.setItem('rajans_app_unlocked', 'true');
+                showToast("System Unlocked. Welcome back!", "success");
+                setTimeout(() => {
+                    lockOverlay.remove();
+                }, 500);
+            } else {
+                // Deny access
+                errorMsg.classList.remove('hidden');
+                passwordField.classList.add('border-red-500', 'focus:ring-red-500');
+                passwordField.value = '';
+                passwordField.focus();
+                
+                // Shake modal effect simulation
+                const modal = lockOverlay.querySelector('.bg-white');
+                modal.classList.add('translate-x-2');
+                setTimeout(() => modal.classList.remove('translate-x-2'), 100);
+            }
+        }
+
+        window.onload = function() {
+            // First load and convert watermark to base64 to avoid canvas tainting during export
+            convertWatermarkToBase64();
+
+            // Check if already unlocked in active session
+            if (sessionStorage.getItem('rajans_app_unlocked') === 'true') {
+                const lockOverlay = document.getElementById('passwordLockOverlay');
+                const mainWorkspace = document.getElementById('mainAppWorkspace');
+                if (lockOverlay) {
+                    lockOverlay.remove();
+                }
+                if (mainWorkspace) {
+                    mainWorkspace.classList.remove('opacity-0');
+                }
+            } else {
+                // Focus lock field if locking screen is present
+                document.getElementById('appPasswordField').focus();
+            }
+
+            // Attempt to restore saved state or drafts
+            const savedDraft = localStorage.getItem('rajans_photomaker_draft');
+            if (savedDraft) {
+                try {
+                    letterState = JSON.parse(savedDraft);
+                } catch(e) {
+                    console.error("Draft parsing failed. Resorting to system defaults.", e);
+                }
+            }
+
+            // Fill default student state if empty
+            if (!letterState.students || letterState.students.length === 0) {
+                letterState.students = [...defaultStudentPhotographers];
+            }
+
+            // Ensure all student objects have selected state initialized
+            letterState.students.forEach(s => {
+                if (s.selected === undefined) {
+                    s.selected = true;
+                }
+            });
+
+            // Fallback default date suggestions
+            if (!letterState.event.date) {
+                const today = new Date();
+                letterState.event.date = today.toISOString().split('T')[0];
+            }
+
+            // Ensure baseline paragraphs are set (Summarized by default to stay strictly within A4)
+            if (!letterState.bodyText) {
+                letterState.bodyText = `The Photographic Society of Dharmaraja College has been invited to capture official event photography for the "${letterState.event.name}". 
+
+We kindly request your permission to deploy the student media team listed below. The coverage is scheduled on ${formatDisplayDate(letterState.event.date)} from ${letterState.event.time} at the ${letterState.event.venue}.`;
+            }
+
+            // Set default inputs
+            document.getElementById('recipientTitle').value = letterState.recipient.title;
+            document.getElementById('recipientName').value = letterState.recipient.name;
+            document.getElementById('recipientDesignation').value = letterState.recipient.designation;
+            document.getElementById('recipientSalutation').value = letterState.recipient.salutation || 'Respected Venerable,';
+            document.getElementById('eventNameInput').value = letterState.event.name;
+            document.getElementById('eventDateInput').value = letterState.event.date;
+            document.getElementById('eventTimeInput').value = letterState.event.time;
+            document.getElementById('letterBodyText').value = letterState.bodyText;
+            document.getElementById('letterClosingText').value = letterState.closingText;
+
+            // Load selectors and themes
+            renderRecipientSelector();
+            renderVenueSelector();
+            renderStudentsListControls();
+            applySavedTheme();
+
+            // Render live letter preview
+            updateLetter();
+            
+            // Setup dynamic live auto-saving
+            setInterval(autoSaveDraft, 10000); // Save draft locally every 10 seconds
+        }
+
+        // Bypasses browser CORS caching issues on canvas rendering by converting raw image to Base64 locally on window load
+        function convertWatermarkToBase64() {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            // Cache bust parameter guarantees we fetch a fresh response containing the Access-Control-Allow-Origin header
+            img.src = "https://raw.githubusercontent.com/rajansmediaunofficialediting-web/RP/main/Untitled.png?cb=" + Date.now();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                try {
+                    const dataURL = canvas.toDataURL('image/png');
+                    document.getElementById('letterWatermarkImg').src = dataURL;
+                    console.log("Watermark successfully loaded as local Base64 string to bypass CORS on export.");
+                } catch (e) {
+                    console.error("Failed to convert image to base64: ", e);
+                }
+            };
+            img.onerror = function() {
+                console.error("Failed to pre-fetch raw watermark image.");
+            };
+        }
+
+        // Apply dark/light styles based on state
+        function applySavedTheme() {
+            const html = document.documentElement;
+            if (letterState.theme === 'dark') {
+                html.classList.add('dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-sun text-lg text-rajan-blue';
+            } else {
+                html.classList.remove('dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-moon text-lg';
+            }
+        }
+
+        // Theme toggler action
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                letterState.theme = 'light';
+            } else {
+                letterState.theme = 'dark';
+            }
+            applySavedTheme();
+            autoSaveDraft();
+        }
+
+        // Generate Recipient List Option Fields
+        function renderRecipientSelector() {
+            const selectEl = document.getElementById('recipientSelect');
+            selectEl.innerHTML = '';
+
+            // Combine built-in recipients with custom ones
+            const list = [...defaultRecipients, ...letterState.customRecipients];
+            list.forEach((rec, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${rec.name} - ${rec.designation}`;
+                if (idx === letterState.recipientIndex) {
+                    opt.selected = true;
+                }
+                selectEl.appendChild(opt);
+            });
+        }
+
+        // Populate Selected Recipient Info to Inputs & State
+        function loadSelectedRecipient() {
+            const idx = parseInt(document.getElementById('recipientSelect').value);
+            letterState.recipientIndex = idx;
+
+            const list = [...defaultRecipients, ...letterState.customRecipients];
+            const chosen = list[idx] || defaultRecipients[0];
+            
+            letterState.recipient = { ...chosen };
+            document.getElementById('recipientTitle').value = chosen.title;
+            document.getElementById('recipientName').value = chosen.name;
+            document.getElementById('recipientDesignation').value = chosen.designation;
+            document.getElementById('recipientSalutation').value = chosen.salutation || 'Respected Venerable,';
+
+            updateLetter();
+            showToast("Recipient updated successfully!");
+        }
+
+        // Generate Venue Option List
+        function renderVenueSelector() {
+            const selectEl = document.getElementById('venueSelect');
+            selectEl.innerHTML = '';
+
+            letterState.venues.forEach((v) => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                if (v === letterState.event.venue) {
+                    opt.selected = true;
+                }
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function loadSelectedVenue() {
+            const venue = document.getElementById('venueSelect').value;
+            letterState.event.venue = venue;
+            updateEventSummaryParagraph();
+            updateLetter();
+        }
+
+        // Toggle individual student participation
+        function toggleStudentSelection(index, checked) {
+            if (letterState.students[index]) {
+                letterState.students[index].selected = checked;
+                syncStudentsToPreview();
+                autoSaveDraft();
+                
+                // Dim/highlight row dynamically
+                const row = document.querySelector(`[data-index="${index}"]`);
+                if (row) {
+                    if (checked) {
+                        row.classList.remove('opacity-50');
+                    } else {
+                        row.classList.add('opacity-50');
+                    }
+                }
+            }
+        }
+
+        // Render Student Controllers inside control panel
+        function renderStudentsListControls() {
+            const container = document.getElementById('studentContainer');
+            container.innerHTML = '';
+            document.getElementById('studentCounter').textContent = letterState.students.length;
+
+            letterState.students.forEach((student, index) => {
+                const isSelected = student.selected !== false;
+                const item = document.createElement('div');
+                item.className = `flex items-center gap-2 p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg group transition-all duration-150 ${isSelected ? '' : 'opacity-50'}`;
+                item.setAttribute('draggable', 'true');
+                item.setAttribute('data-index', index);
+                
+                // Set Drag and Drop Handlers
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('dragleave', handleDragLeave);
+                item.addEventListener('drop', handleDrop);
+                item.addEventListener('dragend', handleDragEnd);
+
+                item.innerHTML = `
+                    <div class="flex items-center justify-center pl-1">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleStudentSelection(${index}, this.checked)" class="w-4 h-4 rounded text-rajan-maroon focus:ring-rajan-maroon border-slate-300 dark:border-slate-700 cursor-pointer" title="Toggle inclusion in official letter list">
+                    </div>
+                    <div class="cursor-grab text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-0.5 select-none">
+                        <i class="fa-solid fa-grip-vertical text-xs"></i>
+                    </div>
+                    <span class="text-xs font-bold text-slate-400 min-w-[14px]">${index + 1}.</span>
+                    <input type="text" value="${student.name}" oninput="updateStudentData(${index}, 'name', this.value)" placeholder="Student Name" class="flex-1 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-rajan-blue text-slate-800 dark:text-slate-100 font-medium">
+                    <input type="text" value="${student.gradeClass || ''}" oninput="updateStudentData(${index}, 'gradeClass', this.value)" placeholder="Class" class="w-16 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-center focus:outline-none focus:ring-1 focus:ring-rajan-blue text-slate-800 dark:text-slate-100">
+                    
+                    <div class="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <!-- Up Button -->
+                        <button onclick="reorderStudent(${index}, -1)" class="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-600 dark:text-slate-300" title="Move Up">
+                            <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                        </button>
+                        <!-- Down Button -->
+                        <button onclick="reorderStudent(${index}, 1)" class="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-600 dark:text-slate-300" title="Move Down">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <!-- Delete Student -->
+                        <button onclick="deleteStudent(${index})" class="p-1 hover:bg-red-100 dark:hover:bg-red-950 rounded text-red-600 dark:text-red-400" title="Remove Student">
+                            <i class="fa-solid fa-trash-can text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            syncStudentsToPreview();
+        }
+
+        // Student Data Input Synchronization
+        function updateStudentData(index, field, value) {
+            if (letterState.students[index]) {
+                letterState.students[index][field] = value;
+                syncStudentsToPreview();
+            }
+        }
+
+        // Dynamic Up / Down manual ordering buttons
+        function reorderStudent(index, offset) {
+            const targetIndex = index + offset;
+            if (targetIndex >= 0 && targetIndex < letterState.students.length) {
+                const temp = letterState.students[index];
+                letterState.students[index] = letterState.students[targetIndex];
+                letterState.students[targetIndex] = temp;
+                renderStudentsListControls();
+            }
+        }
+
+        // Drag and Drop implementation logic
+        let dragSrcIndex = null;
+
+        function handleDragStart(e) {
+            dragSrcIndex = this.getAttribute('data-index');
+            e.dataTransfer.effectAllowed = 'move';
+            this.classList.add('opacity-40');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            this.classList.add('drag-over');
+            return false;
+        }
+
+        function handleDragLeave() {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            const targetIndex = this.getAttribute('data-index');
+            if (dragSrcIndex !== null && dragSrcIndex !== targetIndex) {
+                const dragItem = letterState.students[dragSrcIndex];
+                // Rearrange array elements
+                letterState.students.splice(dragSrcIndex, 1);
+                letterState.students.splice(targetIndex, 0, dragItem);
+                renderStudentsListControls();
+            }
+            return false;
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('opacity-40');
+            const items = document.querySelectorAll('#studentContainer > div');
+            items.forEach(item => item.classList.remove('drag-over'));
+        }
+
+        // Delete Student from internal state array
+        function deleteStudent(index) {
+            letterState.students.splice(index, 1);
+            renderStudentsListControls();
+            showToast("Student entry removed.");
+        }
+
+        // Insert new blank student model
+        function addNewStudent() {
+            letterState.students.push({ name: '', gradeClass: '', selected: true });
+            renderStudentsListControls();
+            
+            // Scroll control container to bottom
+            const container = document.getElementById('studentContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Resets the current array to default
+        function loadDefaultStudents() {
+            letterState.students = JSON.parse(JSON.stringify(defaultStudentPhotographers));
+            renderStudentsListControls();
+            showToast("Default student photographers list loaded!");
+        }
+
+        // Auto suggestion function for Event dates
+        function suggestDate() {
+            const today = new Date();
+            // Default suggest date: next Saturday
+            const resultDate = new Date(today);
+            resultDate.setDate(today.getDate() + (6 - today.getDay() + 7) % 7);
+            
+            const formatStr = resultDate.toISOString().split('T')[0];
+            document.getElementById('eventDateInput').value = formatStr;
+            letterState.event.date = formatStr;
+            
+            updateEventSummaryParagraph();
+            updateLetter();
+            showToast("AI Date Suggested (Next Saturday)!");
+        }
+
+        // Dynamic change on event name triggers automated updates
+        function onEventNameChange() {
+            const name = document.getElementById('eventNameInput').value;
+            letterState.event.name = name;
+            
+            // Auto subject line generation format
+            const subject = `REQUESTING PERMISSION FOR THE PHOTOGRAPHERS LISTED BELOW TO COVER ${name.toUpperCase()}`;
+            document.getElementById('liveSubjectLine').textContent = subject;
+
+            updateEventSummaryParagraph();
+            updateLetter();
+        }
+
+        // Synchronize state and inputs back to visual components (strictly concise)
+        function updateEventSummaryParagraph() {
+            const dateStr = formatDisplayDate(letterState.event.date);
+            letterState.bodyText = `The Photographic Society of Dharmaraja College has been invited to capture official event photography for the upcoming "${letterState.event.name}". 
+
+We request permission to deploy the student media team listed below. The coverage is scheduled on ${dateStr} from ${letterState.event.time} at the ${letterState.event.venue}.`;
+
+            document.getElementById('letterBodyText').value = letterState.bodyText;
+        }
+
+        // Helper date display function
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '(Event Date)';
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const date = new Date(dateStr);
+            return isNaN(date.getTime()) ? dateStr : date.toLocaleDateString('en-US', options);
+        }
+
+        // Direct editing in the A4 sheet live sync back to form texts
+        function syncFromContentEditable(el, target) {
+            if (target === 'body') {
+                letterState.bodyText = el.innerText;
+                document.getElementById('letterBodyText').value = el.innerText;
+            } else if (target === 'closing') {
+                letterState.closingText = el.innerText;
+                document.getElementById('letterClosingText').value = el.innerText;
+            }
+            autoSaveDraft();
+        }
+
+        // Sync inputs block values straight to A4 layout fields
+        function updateLetter() {
+            // Get values from inputs
+            const recTitle = document.getElementById('recipientTitle').value;
+            const recName = document.getElementById('recipientName').value;
+            const recDesignation = document.getElementById('recipientDesignation').value;
+            const recSalutation = document.getElementById('recipientSalutation').value;
+            const evName = document.getElementById('eventNameInput').value;
+            const evDate = document.getElementById('eventDateInput').value;
+            const evTime = document.getElementById('eventTimeInput').value;
+            
+            // Build actual state
+            letterState.recipient.title = recTitle;
+            letterState.recipient.name = recName;
+            letterState.recipient.designation = recDesignation;
+            letterState.recipient.salutation = recSalutation;
+            letterState.event.date = evDate;
+            letterState.event.time = evTime;
+            letterState.bodyText = document.getElementById('letterBodyText').value;
+            letterState.closingText = document.getElementById('letterClosingText').value;
+
+            // Sync with letter elements
+            document.getElementById('letterDateStamp').textContent = formatDisplayDate(evDate);
+            document.getElementById('liveRecipientTitle').textContent = recTitle;
+            document.getElementById('liveRecipientName').textContent = recName;
+            document.getElementById('liveRecipientDesignation').textContent = recDesignation;
+            document.getElementById('liveSalutation').textContent = recSalutation;
+            
+            const subject = `REQUESTING PERMISSION FOR THE PHOTOGRAPHERS LISTED BELOW TO COVER ${evName.toUpperCase()}`;
+            document.getElementById('liveSubjectLine').textContent = subject;
+
+            document.getElementById('liveLetterBody').innerText = letterState.bodyText;
+            document.getElementById('liveLetterClosing').innerText = letterState.closingText;
+
+            syncStudentsToPreview();
+        }
+
+        // Sync current student array models directly to print preview ordered items
+        // Renders structured HTML Tables to bypass html2pdf's broken flexbox list implementation
+        function syncStudentsToPreview() {
+            const previewContainer = document.getElementById('liveStudentsList');
+            previewContainer.innerHTML = '';
+
+            // Only display students that are explicitly checked and have active names
+            let activeStudents = letterState.students.filter(student => student.name.trim() !== '' && student.selected !== false);
+            
+            if (activeStudents.length === 0) {
+                previewContainer.innerHTML = '<div class="text-slate-400 italic font-serif text-[12.5px] py-1">(No student photographers selected)</div>';
+                return;
+            }
+
+            // Build structural nested tables so that columns & borders render perfectly on A4 canvas
+            if (activeStudents.length > 5) {
+                const half = Math.ceil(activeStudents.length / 2);
+                const leftCol = activeStudents.slice(0, half);
+                const rightCol = activeStudents.slice(half);
+
+                let tableHTML = '<table style="width: 100%; border-collapse: collapse;">';
+                const maxRows = Math.max(leftCol.length, rightCol.length);
+
+                for (let i = 0; i < maxRows; i++) {
+                    const leftStudent = leftCol[i];
+                    const rightStudent = rightCol[i];
+
+                    tableHTML += '<tr>';
+                    
+                    // Left Column Cell
+                    if (leftStudent) {
+                        const idx = i + 1;
+                        tableHTML += `
+                            <td style="width: 48%; border-bottom: 1px dashed #e2e8f0; padding: 2px 0; vertical-align: middle;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="text-align: left; font-family: Merriweather, serif; font-size: 11.5px; color: #1e293b;">
+                                            <strong>${idx}.</strong> ${leftStudent.name.trim()}
+                                        </td>
+                                        <td style="text-align: right; font-family: Inter, sans-serif; font-size: 10.5px; font-weight: 500; color: #475569; font-style: italic; padding-right: 4px;">
+                                            ${leftStudent.gradeClass.trim()}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        `;
+                    } else {
+                        tableHTML += '<td style="width: 48%;"></td>';
+                    }
+
+                    // Separation gap spacer
+                    tableHTML += '<td style="width: 4%;"></td>';
+
+                    // Right Column Cell
+                    if (rightStudent) {
+                        const idx = half + i + 1;
+                        tableHTML += `
+                            <td style="width: 48%; border-bottom: 1px dashed #e2e8f0; padding: 2px 0; vertical-align: middle;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="text-align: left; font-family: Merriweather, serif; font-size: 11.5px; color: #1e293b;">
+                                            <strong>${idx}.</strong> ${rightStudent.name.trim()}
+                                        </td>
+                                        <td style="text-align: right; font-family: Inter, sans-serif; font-size: 10.5px; font-weight: 500; color: #475569; font-style: italic; padding-right: 4px;">
+                                            ${rightStudent.gradeClass.trim()}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        `;
+                    } else {
+                        tableHTML += '<td style="width: 48%;"></td>';
+                    }
+
+                    tableHTML += '</tr>';
+                }
+                tableHTML += '</table>';
+                previewContainer.innerHTML = tableHTML;
+            } else {
+                // Render as single column nested table
+                let tableHTML = '<table style="width: 100%; border-collapse: collapse;">';
+                activeStudents.forEach((student, index) => {
+                    tableHTML += `
+                        <tr>
+                            <td style="border-bottom: 1px dashed #e2e8f0; padding: 3px 0; vertical-align: middle;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="text-align: left; font-family: Merriweather, serif; font-size: 12.5px; color: #1e293b;">
+                                            <strong>${index + 1}.</strong> ${student.name.trim()}
+                                        </td>
+                                        <td style="text-align: right; font-family: Inter, sans-serif; font-size: 11px; font-weight: 500; color: #475569; font-style: italic; padding-right: 4px;">
+                                            ${student.gradeClass.trim()}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tableHTML += '</table>';
+                previewContainer.innerHTML = tableHTML;
+            }
+        }
+
+        // Triggers focus helper for date stamp click inside preview
+        function focusDateInput() {
+            const input = document.getElementById('eventDateInput');
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast("Edit the date using the datepicker input");
+        }
+
+        // Call Google Gemini API (gemini-2.5-flash-preview-09-2025)
+        async function generateAIDescription() {
+            const btn = document.getElementById('aiGenerateBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Analyzing context...`;
+            btn.disabled = true;
+
+            const apiKey = ""; // Canvas direct deployment
+            const eventName = letterState.event.name || "School Event";
+            const eventDate = formatDisplayDate(letterState.event.date);
+            const eventVenue = letterState.event.venue || "Dharmaraja College premises";
+            const eventTime = letterState.event.time || "the designated hours";
+
+            const systemPrompt = "You are a professional secretary and writing advisor for the Photographic Society of Dharmaraja College, Kandy. Generate one brief, highly summarized, and respectful permission request paragraph to fit strictly within a tight A4 single page. Do not use placeholders. Provide ONLY the concise paragraph text.";
+            const userPrompt = `Generate a single short paragraph (2 sentences max) requesting permission to cover "${eventName}" on "${eventDate}" at "${eventVenue}" starting from "${eventTime}". Keep it formal but highly concise.`;
+
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const result = await response.json();
+                const candidateText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (candidateText) {
+                    letterState.bodyText = candidateText.trim();
+                    document.getElementById('letterBodyText').value = letterState.bodyText;
+                    updateLetter();
+                    showToast("AI letter paragraph generated successfully!", "success");
+                } else {
+                    throw new Error("Unable to extract response content.");
+                }
+            } catch (error) {
+                console.warn("Gemini API Request offline fallback triggered.");
+                updateEventSummaryParagraph();
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Generates specifically customized writing styles (strictly summarized to prevent 2nd page)
+        async function generateAIParagraph(style) {
+            const eventName = letterState.event.name || "School Event";
+            const eventDate = formatDisplayDate(letterState.event.date);
+            const eventVenue = letterState.event.venue || "Dharmaraja College premises";
+            const eventTime = letterState.event.time || "the designated hours";
+
+            let promptGuideline = "";
+            if (style === 'formal') {
+                promptGuideline = "Write an ultra-formal, short Sri Lankan traditional letter request paragraph. Keep it to exactly two sentences.";
+            } else {
+                promptGuideline = "Write a highly concise, brief sentence requesting photograph coverage permission.";
+            }
+
+            const systemPrompt = "You are a professional secretary for the Photographic Society of Dharmaraja College, Kandy. Provide ONLY the short response without any quotes.";
+            const userPrompt = `${promptGuideline} for: "${eventName}" on ${eventDate} at ${eventVenue}, scheduled for ${eventTime}.`;
+
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    letterState.bodyText = text.trim();
+                    document.getElementById('letterBodyText').value = letterState.bodyText;
+                    updateLetter();
+                    showToast(`Updated to summarized ${style} style!`);
+                }
+            } catch(e) {
+                // Fallback standard summarized paragraph
+                updateEventSummaryParagraph();
+            }
+        }
+
+        // High fidelity PDF export leveraging html2pdf.js with strict A4 single page styling rules
+        function exportToPDF() {
+            const element = document.getElementById('letterA4PrintSheet');
+            const eventShortName = (letterState.event.name || 'Request_Letter').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const fileName = `photographic_permission_${eventShortName}.pdf`;
+
+            const btn = document.getElementById('pdfExportBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> Compiling...`;
+            btn.disabled = true;
+
+            const opt = {
+                margin: 0,
+                filename: fileName,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2, 
+                    useCORS: true,
+                    logging: false,
+                    letterRendering: true,
+                    scrollX: 0,
+                    scrollY: 0
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: 'avoid-all' } // Strictly restricts PDF creation to exactly one page
+            };
+
+            // Capture state and generate PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                showToast("PDF letter saved to your downloads!");
+            }).catch(err => {
+                console.error("PDF Export Error: ", err);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                showToast("PDF compilation failed. Try printing to save as PDF.", "error");
+            });
+        }
+
+        // Native layout printing trigger
+        function printLetter() {
+            window.print();
+        }
+
+        // Local Storage auto save state
+        function autoSaveDraft() {
+            localStorage.setItem('rajans_photomaker_draft', JSON.stringify(letterState));
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.remove('hidden');
+            setTimeout(() => {
+                indicator.classList.add('hidden');
+            }, 2500);
+        }
+
+        // Revert form back to absolute standard original values
+        function resetToDefault() {
+            if (confirm("Are you sure you want to reset all customizations and reload the original Dharmaraja College layout settings?")) {
+                localStorage.removeItem('rajans_photomaker_draft');
+                letterState = {
+                    theme: 'light',
+                    recipientIndex: 0,
+                    customRecipients: [],
+                    recipient: {
+                        title: 'Receiver,',
+                        name: 'Rev. Galagedara Gnanindra Thero,',
+                        designation: 'Sectional Head, Middle Section',
+                        salutation: 'Respected Venerable,'
+                    },
+                    event: {
+                        name: 'Annual Prize Giving 2026',
+                        date: '2026-06-17',
+                        time: '8:30 AM onwards',
+                        venue: 'College Auditorium'
+                    },
+                    venues: ['College Auditorium', 'College Main Hall', 'Lake View Ground', 'College Swimming Pool Complex', 'Auditorium Foyer'],
+                    students: JSON.parse(JSON.stringify(defaultStudentPhotographers)),
+                    bodyText: '',
+                    closingText: 'We kindly request your approval to complete this photography coverage. Thank you.'
+                };
+                
+                // Clear input structures
+                document.getElementById('recipientTitle').value = letterState.recipient.title;
+                document.getElementById('recipientName').value = letterState.recipient.name;
+                document.getElementById('recipientDesignation').value = letterState.recipient.designation;
+                document.getElementById('recipientSalutation').value = letterState.recipient.salutation;
+                document.getElementById('eventNameInput').value = letterState.event.name;
+                document.getElementById('eventDateInput').value = letterState.event.date;
+                document.getElementById('eventTimeInput').value = letterState.event.time;
+                document.getElementById('letterBodyText').value = '';
+                document.getElementById('letterClosingText').value = letterState.closingText;
+
+                renderRecipientSelector();
+                renderVenueSelector();
+                renderStudentsListControls();
+                updateEventSummaryParagraph();
+                updateLetter();
+
+                showToast("Letter draft has been reset completely!");
+            }
+        }
+
+        // Toast Messages Builder
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-slate-900 dark:bg-white text-white dark:text-slate-900";
+            let iconClass = "fa-circle-check text-green-400";
+            
+            if (type === 'warning') {
+                bgClass = "bg-amber-600 text-white";
+                iconClass = "fa-triangle-exclamation";
+            } else if (type === 'error') {
+                bgClass = "bg-red-600 text-white";
+                iconClass = "fa-circle-xmark";
+            }
+
+            toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-semibold tracking-wide transition-all transform translate-y-2 opacity-0 duration-300`;
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Destroy elements
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        }
+
+        // Custom Modal UI togglers
+        function toggleNewRecipientModal() {
+            const modal = document.getElementById('newRecipientModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function saveNewRecipient() {
+            const title = document.getElementById('modalRecipientTitle').value.trim();
+            const name = document.getElementById('modalRecipientName').value.trim();
+            const designation = document.getElementById('modalRecipientDesignation').value.trim();
+            const salutation = document.getElementById('modalRecipientSalutation').value.trim();
+
+            if (!name || !designation) {
+                showToast("Please fill in the Recipient Name and Designation", "warning");
+                return;
+            }
+
+            const newRec = { 
+                title: title || "Receiver,", 
+                name: name, 
+                designation: designation, 
+                salutation: salutation || "Respected Sir," 
+            };
+            letterState.customRecipients.push(newRec);
+            
+            // Set newly created option as default selected
+            letterState.recipientIndex = defaultRecipients.length + letterState.customRecipients.length - 1;
+            letterState.recipient = newRec;
+
+            // Clear inputs & update dropdown
+            document.getElementById('modalRecipientTitle').value = '';
+            document.getElementById('modalRecipientName').value = '';
+            document.getElementById('modalRecipientDesignation').value = '';
+            document.getElementById('modalRecipientSalutation').value = '';
+            
+            toggleNewRecipientModal();
+            renderRecipientSelector();
+            loadSelectedRecipient();
+            autoSaveDraft();
+            showToast("Custom recipient added successfully!");
+        }
+
+        function toggleNewVenueModal() {
+            const modal = document.getElementById('newVenueModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function saveNewVenue() {
+            const venueName = document.getElementById('modalVenueName').value.trim();
+            if (!venueName) {
+                showToast("Please provide a venue name", "warning");
+                return;
+            }
+
+            if (!letterState.venues.includes(venueName)) {
+                letterState.venues.push(venueName);
+                letterState.event.venue = venueName;
+            }
+
+            document.getElementById('modalVenueName').value = '';
+            toggleNewVenueModal();
+            renderVenueSelector();
+            loadSelectedVenue();
+            autoSaveDraft();
+            showToast("New venue added successfully!");
+        }
+    </script>
+</body>
+</html>
